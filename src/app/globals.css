@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-ink-600;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  ::selection {
+    background: #c98a2c;
+    color: #14171f;
+  }
+  :focus-visible {
+    outline: 2px solid #c98a2c;
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .eyebrow {
+    @apply font-mono text-xs uppercase tracking-[0.2em] text-gold;
+  }
+  .rule {
+    @apply h-px w-full bg-ink-600;
+  }
+  .stamp {
+    @apply inline-block -rotate-2 rounded-sm border border-gold/40 px-2 py-0.5 font-mono text-[11px] uppercase tracking-wider text-gold;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Prose defaults for reader-supplied paragraph text inside blocks */
+.post-prose p {
+  line-height: 1.75;
+}

@@ -1,0 +1,58 @@
+// Dispatch — blog MVP schema
+// Default datasource is SQLite for zero-config local dev.
+// To use Postgres in production, change provider to "postgresql"
+// and set DATABASE_URL to a postgres connection string — no other
+// changes are required, the models are portable.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String?
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model Post {
+  id            String    @id @default(cuid())
+  title         String
+  slug          String    @unique
+  excerpt       String?
+  coverImage    String?
+  category      String?
+  tags          String    @default("") // comma-separated
+  status        String    @default("draft") // draft | published
+  featured      Boolean   @default(false)
+  contentJson   String    @default("[]") // JSON array of layout blocks
+  styleJson     String    @default("{}") // JSON object of per-post visual settings
+  readingTime   Int       @default(1) // minutes
+  views         Int       @default(0)
+  publishedAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([category])
+}
+
+model Media {
+  id        String   @id @default(cuid())
+  url       String
+  type      String // image | video
+  filename  String
+  createdAt DateTime @default(now())
+}
+
+model Subscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
