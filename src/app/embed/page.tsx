@@ -1,8 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import type { Metadata } from "next";
 
-// Janela que o portfólio mostra na página "Sobre mim": um convite para
-// conhecer você pelo que você escreve. Só mostra posts publicados.
+// Janela que o portfólio mostra na página "Sobre mim", dentro da seção
+// "Um convite para me conhecer". Só mostra posts publicados.
 // Use ?lang=pt ou ?lang=en para os textos fixos (o portfólio manda o idioma atual).
 // Os links abrem numa aba nova, fora do portfólio.
 
@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Persona", robots: { index: false, fo
 const TEXT = {
   en: {
     eyebrow: "Persona",
-    title: "An invitation to know me",
+    title: "Latest writing",
     lead: "What I'm thinking about, in my own words.",
     empty: "Nothing published yet. Come back soon.",
     all: "Read everything",
@@ -20,7 +20,7 @@ const TEXT = {
   },
   pt: {
     eyebrow: "Persona",
-    title: "Um convite para me conhecer",
+    title: "Escritos recentes",
     lead: "No que ando pensando, nas minhas palavras.",
     empty: "Nada publicado ainda. Volte em breve.",
     all: "Ler tudo",
