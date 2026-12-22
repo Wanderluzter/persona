@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 export default function Navbar() {
-  const siteName = process.env.SITE_NAME || "Dispatch";
+  const siteName = process.env.SITE_NAME || "Persona";
 
   return (
     <header className="sticky top-0 z-40 border-b border-ink-600 bg-ink-800/90 backdrop-blur">

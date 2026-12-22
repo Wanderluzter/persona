@@ -1,7 +1,7 @@
 import SubscribeForm from "@/components/SubscribeForm";
 
 export default function Footer() {
-  const siteName = process.env.SITE_NAME || "Dispatch";
+  const siteName = process.env.SITE_NAME || "Persona";
   const year = new Date().getFullYear();
 
   return (
@@ -11,7 +11,7 @@ export default function Footer() {
           <div>
             <p className="eyebrow mb-3">Stay in the loop</p>
             <h2 className="font-display text-2xl text-paper">
-              Get the next dispatch in your inbox.
+              Get the next post in your inbox.
             </h2>
             <p className="mt-2 max-w-sm text-sm text-paper-dim">
               No spam, no schedule — just an email when something new is published.
@@ -38,7 +38,7 @@ export default function Footer() {
         </div>
         <div className="mt-14 flex flex-col items-start justify-between gap-2 border-t border-ink-600 pt-6 text-xs text-paper-dim sm:flex-row sm:items-center">
           <span>
-            © {year} {siteName}. All dispatches reserved.
+            © {year} {siteName}. All rights reserved.
           </span>
           <span className="font-mono">Built block by block.</span>
         </div>

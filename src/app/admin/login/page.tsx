@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 
 export default function AdminLoginPage() {
@@ -16,20 +15,25 @@ export default function AdminLoginPage() {
     setLoading(true);
     setError("");
 
-    const res = await signIn("credentials", {
-      email,
-      password,
-      redirect: false
-    });
-
-    setLoading(false);
-
-    if (res?.error) {
-      setError("Incorrect email or password.");
-      return;
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || "Incorrect email or password.");
+        setLoading(false);
+        return;
+      }
+      setPassword("");
+      router.replace(data.mustChangePassword ? "/admin/conta" : "/admin");
+      router.refresh();
+    } catch {
+      setError("Could not reach the server. Check your connection.");
+      setLoading(false);
     }
-    router.push("/admin");
-    router.refresh();
   }
 
   return (
@@ -44,6 +48,9 @@ export default function AdminLoginPage() {
           </label>
           <input
             type="email"
+            autoComplete="username"
+            inputMode="email"
+            autoCapitalize="none"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -56,6 +63,7 @@ export default function AdminLoginPage() {
           </label>
           <input
             type="password"
+            autoComplete="current-password"
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}

@@ -1,41 +1,52 @@
-import type { NextAuthOptions } from "next-auth";
-import CredentialsProvider from "next-auth/providers/credentials";
-import bcrypt from "bcryptjs";
-import { prisma } from "@/lib/prisma";
+import type { User } from "@supabase/supabase-js";
+import { redirect } from "next/navigation";
+import { supabaseServer } from "@/lib/supabase/server";
 
-export const authOptions: NextAuthOptions = {
-  session: { strategy: "jwt" },
-  pages: {
-    signIn: "/admin/login"
-  },
-  providers: [
-    CredentialsProvider({
-      name: "Credentials",
-      credentials: {
-        email: { label: "Email", type: "email" },
-        password: { label: "Password", type: "password" }
-      },
-      async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) return null;
+/**
+ * Só uma pessoa escreve no Persona: a dona do e-mail em OWNER_EMAIL.
+ * Qualquer outra conta que exista no Supabase Auth não consegue nada aqui.
+ */
+export function ownerEmail(): string | null {
+  const email = process.env.OWNER_EMAIL?.trim().toLowerCase();
+  return email || null;
+}
 
-        const user = await prisma.user.findUnique({ where: { email: credentials.email } });
-        if (!user) return null;
+export function isOwner(user: Pick<User, "email"> | null | undefined): boolean {
+  const owner = ownerEmail();
+  return !!owner && !!user?.email && user.email.toLowerCase() === owner;
+}
 
-        const valid = await bcrypt.compare(credentials.password, user.passwordHash);
-        if (!valid) return null;
+/** A senha atual é temporária (criada por `npm run setup`) e precisa ser trocada. */
+export function mustChangePassword(user: Pick<User, "app_metadata">): boolean {
+  return user.app_metadata?.must_change_password === true;
+}
 
-        return { id: user.id, email: user.email, name: user.name ?? undefined };
-      }
-    })
-  ],
-  callbacks: {
-    async jwt({ token, user }) {
-      if (user) token.id = user.id;
-      return token;
-    },
-    async session({ session, token }) {
-      if (session.user) (session.user as { id?: string }).id = token.id as string;
-      return session;
-    }
-  }
-};
+/** Usuário logado, se for o dono. Confere a sessão no Supabase Auth a cada chamada. */
+export async function getOwner(): Promise<User | null> {
+  const supabase = supabaseServer();
+  const {
+    data: { user }
+  } = await supabase.auth.getUser();
+  return isOwner(user) ? user : null;
+}
+
+/**
+ * Para rotas que escrevem: exige o dono e uma senha já trocada.
+ * Devolve o usuário ou null (a rota responde 401).
+ */
+export async function requireOwner(): Promise<User | null> {
+  const user = await getOwner();
+  if (!user || mustChangePassword(user)) return null;
+  return user;
+}
+
+/**
+ * Para páginas do estúdio. O middleware já faz isso; repetir aqui garante que
+ * nenhuma página do estúdio abre sem login mesmo se o middleware falhar.
+ */
+export async function requireOwnerPage(opts: { allowTemporary?: boolean } = {}): Promise<User> {
+  const user = await getOwner();
+  if (!user) redirect("/admin/login");
+  if (!opts.allowTemporary && mustChangePassword(user)) redirect("/admin/conta");
+  return user;
+}

@@ -44,7 +44,7 @@ export default function Filters({ categories, tags, current, resultCount }: Prop
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search dispatches…"
+            placeholder="Search posts…"
             className="w-full rounded-sm border border-ink-600 bg-ink-800 px-3 py-2 text-sm text-paper placeholder:text-paper-dim/60 focus:border-gold"
           />
           <button

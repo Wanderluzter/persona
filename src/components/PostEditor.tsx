@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import BlockEditor from "@/components/BlockEditor";
 import BlockRenderer from "@/components/BlockRenderer";
@@ -24,6 +24,22 @@ const inputCls =
   "w-full rounded-sm border border-ink-600 bg-ink-800 px-3 py-2 text-sm text-paper focus:border-gold";
 const labelCls = "mb-1 block font-mono text-xs uppercase tracking-wider text-paper-dim";
 
+interface LocalDraft {
+  title: string;
+  excerpt: string;
+  coverImage: string;
+  category: string;
+  tags: string;
+  featured: boolean;
+  blocks: Block[];
+  style: PostStyle;
+  savedAt: number;
+}
+
+function snapshot(d: Omit<LocalDraft, "savedAt">) {
+  return JSON.stringify([d.title, d.excerpt, d.coverImage, d.category, d.tags, d.featured, d.blocks, d.style]);
+}
+
 export default function PostEditor({ initial }: { initial: PostEditorInitial }) {
   const router = useRouter();
   const [title, setTitle] = useState(initial.title);
@@ -37,6 +53,89 @@ export default function PostEditor({ initial }: { initial: PostEditorInitial }) 
   const [tab, setTab] = useState<"content" | "style" | "preview">("content");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+
+  // Rascunho guardado no próprio aparelho enquanto você escreve, para não
+  // perder nada se a conexão cair ou o app fechar no celular.
+  const localKey = `persona:draft:${initial.id ?? "new"}`;
+  const [restorable, setRestorable] = useState<LocalDraft | null>(null);
+  const [localSavedAt, setLocalSavedAt] = useState<number | null>(null);
+  const ready = useRef(false);
+  const initialSnap = useRef(
+    snapshot({
+      title: initial.title,
+      excerpt: initial.excerpt,
+      coverImage: initial.coverImage,
+      category: initial.category,
+      tags: initial.tags,
+      featured: initial.featured,
+      blocks: initial.contentJson,
+      style: initial.styleJson
+    })
+  );
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(localKey);
+      if (raw) {
+        const draft = JSON.parse(raw) as LocalDraft;
+        if (draft && typeof draft.savedAt === "number" && snapshot(draft) !== initialSnap.current) {
+          setRestorable(draft);
+        }
+      }
+    } catch {
+      // localStorage indisponível (modo privado): segue sem rascunho local
+    }
+    ready.current = true;
+  }, [localKey]);
+
+  useEffect(() => {
+    if (!ready.current || restorable) return;
+    const timer = window.setTimeout(() => {
+      const draft: LocalDraft = {
+        title,
+        excerpt,
+        coverImage,
+        category,
+        tags,
+        featured,
+        blocks,
+        style,
+        savedAt: Date.now()
+      };
+      try {
+        if (snapshot(draft) === initialSnap.current) {
+          window.localStorage.removeItem(localKey);
+          setLocalSavedAt(null);
+        } else {
+          window.localStorage.setItem(localKey, JSON.stringify(draft));
+          setLocalSavedAt(draft.savedAt);
+        }
+      } catch {
+        // sem espaço ou sem permissão: ignora
+      }
+    }, 800);
+    return () => window.clearTimeout(timer);
+  }, [title, excerpt, coverImage, category, tags, featured, blocks, style, localKey, restorable]);
+
+  function restoreLocal() {
+    if (!restorable) return;
+    setTitle(restorable.title);
+    setExcerpt(restorable.excerpt);
+    setCoverImage(restorable.coverImage);
+    setCategory(restorable.category);
+    setTags(restorable.tags);
+    setFeatured(restorable.featured);
+    setBlocks(restorable.blocks);
+    setStyle(restorable.style);
+    setRestorable(null);
+  }
+
+  function discardLocal() {
+    try {
+      window.localStorage.removeItem(localKey);
+    } catch {}
+    setRestorable(null);
+  }
 
   async function save(status: "draft" | "published") {
     setSaving(true);
@@ -64,6 +163,9 @@ export default function PostEditor({ initial }: { initial: PostEditorInitial }) 
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Save failed");
+      try {
+        window.localStorage.removeItem(localKey);
+      } catch {}
       router.push("/admin");
       router.refresh();
     } catch (e) {
@@ -73,8 +175,32 @@ export default function PostEditor({ initial }: { initial: PostEditorInitial }) 
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
+    <div className="grid gap-8 pb-24 lg:grid-cols-[1fr_320px] lg:pb-0">
       <div>
+        {restorable && (
+          <div className="mb-6 rounded-sm border border-gold/50 bg-gold/10 p-4 text-sm text-paper">
+            <p>
+              This device has unsaved writing for this post from{" "}
+              {new Date(restorable.savedAt).toLocaleString()}.
+            </p>
+            <div className="mt-3 flex gap-3">
+              <button
+                type="button"
+                onClick={restoreLocal}
+                className="rounded-sm bg-gold px-3 py-1.5 text-xs font-medium text-ink-900"
+              >
+                Restore it
+              </button>
+              <button
+                type="button"
+                onClick={discardLocal}
+                className="rounded-sm border border-ink-600 px-3 py-1.5 text-xs text-paper-dim"
+              >
+                Discard
+              </button>
+            </div>
+          </div>
+        )}
         <div className="mb-6 space-y-4">
           <div>
             <label className={labelCls}>Title</label>
@@ -95,7 +221,7 @@ export default function PostEditor({ initial }: { initial: PostEditorInitial }) 
               placeholder="One or two sentences shown on cards and search engines"
             />
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className={labelCls}>Category</label>
               <input
@@ -253,7 +379,33 @@ export default function PostEditor({ initial }: { initial: PostEditorInitial }) 
         <p className="mt-4 text-xs text-paper-dim">
           Current status: <span className="text-paper">{initial.status}</span>
         </p>
+        {localSavedAt && (
+          <p className="mt-1 text-xs text-paper-dim">
+            Kept on this device at {new Date(localSavedAt).toLocaleTimeString()}
+          </p>
+        )}
       </aside>
+
+      {/* Barra fixa no celular: salvar e publicar sem rolar até o fim. */}
+      <div
+        className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-ink-600 bg-ink-800/95 px-4 pt-3 backdrop-blur lg:hidden"
+        style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+      >
+        <button
+          onClick={() => save("draft")}
+          disabled={saving}
+          className="flex-1 rounded-sm border border-ink-600 py-2.5 text-sm text-paper-dim disabled:opacity-60"
+        >
+          Save draft
+        </button>
+        <button
+          onClick={() => save("published")}
+          disabled={saving}
+          className="flex-1 rounded-sm bg-gold py-2.5 text-sm font-medium text-ink-900 disabled:opacity-60"
+        >
+          {initial.status === "published" ? "Update" : "Publish"}
+        </button>
+      </div>
     </div>
   );
 }

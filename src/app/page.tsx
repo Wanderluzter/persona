@@ -36,7 +36,7 @@ export default async function LandingPage() {
           <h1 className="mt-8 max-w-3xl text-balance font-display text-5xl font-medium leading-[1.05] text-paper sm:text-7xl">
             Field notes, essays,
             <br />
-            and other <span className="text-gold">dispatches</span>.
+            and other <span className="text-gold">writing</span>.
           </h1>
           <p className="mt-6 max-w-lg text-lg text-paper-dim">
             A running record of what's worth writing down — published as it happens, filed by
@@ -47,7 +47,7 @@ export default async function LandingPage() {
               href="/posts"
               className="rounded-sm bg-gold px-5 py-3 text-sm font-medium text-ink-900 transition hover:bg-gold-light"
             >
-              Read the dispatches
+              Read the posts
             </Link>
           </div>
         </div>
@@ -57,7 +57,7 @@ export default async function LandingPage() {
       {featured && (
         <section className="border-b border-ink-600 bg-ink-900">
           <div className="mx-auto max-w-wide px-6 py-16">
-            <p className="eyebrow mb-6">Latest dispatch</p>
+            <p className="eyebrow mb-6">Latest post</p>
             <Link href={`/posts/${featured.slug}`} className="group grid gap-8 sm:grid-cols-2">
               {featured.coverImage ? (
                 <div className="relative aspect-[16/10] overflow-hidden rounded-sm">
@@ -99,7 +99,7 @@ export default async function LandingPage() {
       {/* Recent */}
       <section className="mx-auto max-w-medium px-6 py-16">
         <div className="mb-8 flex items-baseline justify-between">
-          <p className="eyebrow">Recent dispatches</p>
+          <p className="eyebrow">Recent posts</p>
           <Link href="/posts" className="text-sm text-paper-dim transition hover:text-gold">
             View all →
           </Link>

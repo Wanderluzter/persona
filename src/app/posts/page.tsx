@@ -17,12 +17,12 @@ export default async function PostsPage({ searchParams }: Props) {
 
   const where: Record<string, unknown> = { status: "published" };
   if (category) where.category = category;
-  if (tag) where.tags = { contains: tag };
+  if (tag) where.tags = { contains: tag, mode: "insensitive" };
   if (search) {
     where.OR = [
-      { title: { contains: search } },
-      { excerpt: { contains: search } },
-      { tags: { contains: search } }
+      { title: { contains: search, mode: "insensitive" } },
+      { excerpt: { contains: search, mode: "insensitive" } },
+      { tags: { contains: search, mode: "insensitive" } }
     ];
   }
 
@@ -45,7 +45,7 @@ export default async function PostsPage({ searchParams }: Props) {
     <div className="mx-auto max-w-wide px-6 py-14">
       <div className="mb-10">
         <p className="eyebrow mb-3">Archive</p>
-        <h1 className="font-display text-4xl text-paper sm:text-5xl">All dispatches</h1>
+        <h1 className="font-display text-4xl text-paper sm:text-5xl">All posts</h1>
       </div>
 
       <Filters
@@ -58,7 +58,7 @@ export default async function PostsPage({ searchParams }: Props) {
       <div className="mt-10 max-w-medium">
         {posts.length === 0 ? (
           <p className="py-16 text-center text-paper-dim">
-            No dispatches match those filters. Try clearing one.
+            No posts match those filters. Try clearing one.
           </p>
         ) : (
           posts.map((post, i) => (

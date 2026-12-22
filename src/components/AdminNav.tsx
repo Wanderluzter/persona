@@ -1,38 +1,46 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { signOut, useSession } from "next-auth/react";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 
-export default function AdminNav() {
+export default function AdminNav({ email }: { email: string | null }) {
   const pathname = usePathname();
-  const { data: session } = useSession();
+  const router = useRouter();
+  const [leaving, setLeaving] = useState(false);
 
-  if (pathname === "/admin/login") return null;
+  if (pathname === "/admin/login" || !email) return null;
+
+  async function signOut() {
+    setLeaving(true);
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+    router.replace("/");
+    router.refresh();
+  }
 
   return (
     <div className="border-b border-ink-600 bg-ink-800">
-      <div className="mx-auto flex max-w-wide items-center justify-between px-6 py-3">
-        <div className="flex items-center gap-6">
+      <div className="mx-auto flex max-w-wide items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <div className="flex items-center gap-5">
           <Link href="/admin" className="font-mono text-xs uppercase tracking-widest text-gold">
             Studio
           </Link>
-          <Link
-            href="/admin/posts/new"
-            className="text-sm text-paper-dim transition hover:text-paper"
-          >
-            New post
+          <Link href="/admin/posts/new" className="text-sm text-paper-dim transition hover:text-paper">
+            Write
+          </Link>
+          <Link href="/admin/conta" className="text-sm text-paper-dim transition hover:text-paper">
+            Account
           </Link>
         </div>
         <div className="flex items-center gap-4">
-          {session?.user?.email && (
-            <span className="hidden font-mono text-xs text-paper-dim sm:inline">
-              {session.user.email}
-            </span>
-          )}
+          <span className="hidden font-mono text-xs text-paper-dim md:inline">{email}</span>
+          <Link href="/" className="text-sm text-paper-dim transition hover:text-paper">
+            Site
+          </Link>
           <button
-            onClick={() => signOut({ callbackUrl: "/" })}
-            className="text-sm text-paper-dim transition hover:text-gold"
+            onClick={signOut}
+            disabled={leaving}
+            className="text-sm text-paper-dim transition hover:text-gold disabled:opacity-60"
           >
             Sign out
           </button>

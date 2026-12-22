@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { requireOwner } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { slugify, estimateReadingTime } from "@/lib/utils";
 import type { Block } from "@/types/blocks";
@@ -17,19 +16,19 @@ export async function GET(req: NextRequest) {
   // Only an authenticated admin session may request drafts (used by /admin).
   let allowDrafts = false;
   if (includeDrafts) {
-    const session = await getServerSession(authOptions);
-    allowDrafts = !!session;
+    const owner = await requireOwner();
+    allowDrafts = !!owner;
   }
 
   const where: Record<string, unknown> = allowDrafts ? {} : { status: "published" };
 
   if (category) where.category = category;
-  if (tag) where.tags = { contains: tag };
+  if (tag) where.tags = { contains: tag, mode: "insensitive" };
   if (search) {
     where.OR = [
-      { title: { contains: search } },
-      { excerpt: { contains: search } },
-      { tags: { contains: search } }
+      { title: { contains: search, mode: "insensitive" } },
+      { excerpt: { contains: search, mode: "insensitive" } },
+      { tags: { contains: search, mode: "insensitive" } }
     ];
   }
 
@@ -57,8 +56,8 @@ export async function GET(req: NextRequest) {
 
 // POST /api/posts — create a post. Admin only.
 export async function POST(req: NextRequest) {
-  const session = await getServerSession(authOptions);
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const owner = await requireOwner();
+  if (!owner) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const body = await req.json();
   const {

@@ -1,5 +1,8 @@
 import { prisma } from "@/lib/prisma";
 
+// Sempre lê o banco na hora (sem isso, o build congelaria a lista de posts).
+export const dynamic = "force-dynamic";
+
 function escapeXml(str: string) {
   return str
     .replace(/&/g, "&amp;")
@@ -11,7 +14,7 @@ function escapeXml(str: string) {
 
 export async function GET() {
   const siteUrl = process.env.SITE_URL || "http://localhost:3000";
-  const siteName = process.env.SITE_NAME || "Dispatch";
+  const siteName = process.env.SITE_NAME || "Persona";
 
   const posts = await prisma.post.findMany({
     where: { status: "published" },
