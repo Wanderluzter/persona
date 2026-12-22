@@ -1,24 +1,22 @@
-// Dispatch — blog MVP schema
-// Default datasource is SQLite for zero-config local dev.
-// To use Postgres in production, change provider to "postgresql"
-// and set DATABASE_URL to a postgres connection string — no other
-// changes are required, the models are portable.
+// Persona — schema do banco (Postgres no Supabase).
+//
+// POSTGRES_PRISMA_URL       conexão pelo pooler (usada pelo app na Vercel)
+// POSTGRES_URL_NON_POOLING  conexão direta (usada pelas migrações)
+// A integração Supabase da Vercel cria as duas variáveis sozinha.
+//
+// O login não fica aqui: quem guarda usuário e senha (com hash) é o
+// Supabase Auth. Toda tabela deste schema tem RLS ligado sem nenhuma
+// política (veja prisma/migrations), então a chave pública do Supabase
+// não lê nem escreve nada aqui; só o servidor, pelo Prisma, acessa.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
-}
-
-model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  name         String?
-  passwordHash String
-  createdAt    DateTime @default(now())
+  provider  = "postgresql"
+  url       = env("POSTGRES_PRISMA_URL")
+  directUrl = env("POSTGRES_URL_NON_POOLING")
 }
 
 model Post {
@@ -48,6 +46,7 @@ model Media {
   url       String
   type      String // image | video
   filename  String
+  path      String? // caminho do arquivo no bucket "media" do Supabase Storage
   createdAt DateTime @default(now())
 }
 
@@ -55,4 +54,15 @@ model Subscriber {
   id        String   @id @default(cuid())
   email     String   @unique
   createdAt DateTime @default(now())
+}
+
+// Tentativas de login, para limitar quem tenta adivinhar a senha.
+// key é um hash (SHA-256) do IP ou do e-mail, nunca o valor em claro.
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  key       String
+  success   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
 }

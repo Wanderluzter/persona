@@ -2,10 +2,12 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { formatDateShort } from "@/lib/utils";
 import DeletePostButton from "@/components/DeletePostButton";
+import { requireOwnerPage } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboard() {
+  await requireOwnerPage();
   const posts = await prisma.post.findMany({ orderBy: { updatedAt: "desc" } });
 
   const published = posts.filter((p) => p.status === "published").length;
@@ -13,7 +15,7 @@ export default async function AdminDashboard() {
 
   return (
     <div>
-      <div className="mb-8 flex items-end justify-between">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow mb-2">Studio</p>
           <h1 className="font-display text-3xl text-paper">
@@ -36,7 +38,25 @@ export default async function AdminDashboard() {
           No posts yet. Create your first one.
         </p>
       ) : (
-        <div className="overflow-hidden rounded-sm border border-ink-600">
+        <>
+        {/* Celular: lista simples, toque para editar */}
+        <ul className="divide-y divide-ink-600 rounded-sm border border-ink-600 sm:hidden">
+          {posts.map((post) => (
+            <li key={post.id}>
+              <Link href={`/admin/posts/${post.id}/edit`} className="block px-4 py-3 active:bg-ink-800">
+                <p className="text-paper">{post.title}</p>
+                <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-paper-dim">
+                  <span className={post.status === "published" ? "text-moss" : ""}>{post.status}</span>
+                  {" · "}
+                  {formatDateShort(post.updatedAt)}
+                  {" · "}
+                  {post.views} views
+                </p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden overflow-hidden rounded-sm border border-ink-600 sm:block">
           <table className="w-full text-left text-sm">
             <thead className="bg-ink-800 font-mono text-xs uppercase tracking-wider text-paper-dim">
               <tr>
@@ -95,6 +115,7 @@ export default async function AdminDashboard() {
             </tbody>
           </table>
         </div>
+        </>
       )}
     </div>
   );

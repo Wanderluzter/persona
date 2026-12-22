@@ -4,7 +4,7 @@ export default function NotFound() {
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-wide flex-col items-center justify-center px-6 text-center">
       <p className="eyebrow mb-4">404</p>
-      <h1 className="font-display text-4xl text-paper sm:text-5xl">This dispatch got lost in the mail.</h1>
+      <h1 className="font-display text-4xl text-paper sm:text-5xl">This page got lost in the mail.</h1>
       <p className="mt-4 max-w-sm text-paper-dim">
         The page you're looking for doesn't exist, or was never published.
       </p>

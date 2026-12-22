@@ -1,13 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { requireOwner } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { slugify, estimateReadingTime } from "@/lib/utils";
 import type { Block } from "@/types/blocks";
 
 export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
-  const session = await getServerSession(authOptions);
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const owner = await requireOwner();
+  if (!owner) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const post = await prisma.post.findUnique({ where: { id: params.id } });
   if (!post) return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -15,8 +14,8 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
 }
 
 export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
-  const session = await getServerSession(authOptions);
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const owner = await requireOwner();
+  if (!owner) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const existing = await prisma.post.findUnique({ where: { id: params.id } });
   if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -80,8 +79,8 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
 }
 
 export async function DELETE(_req: NextRequest, { params }: { params: { id: string } }) {
-  const session = await getServerSession(authOptions);
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const owner = await requireOwner();
+  if (!owner) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   await prisma.post.delete({ where: { id: params.id } });
   return NextResponse.json({ ok: true });

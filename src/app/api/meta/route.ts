@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+
+// Sempre lê o banco na hora (sem isso, o build congelaria a lista de posts).
+export const dynamic = "force-dynamic";
 import { parseTags } from "@/lib/utils";
 
 export async function GET() {
