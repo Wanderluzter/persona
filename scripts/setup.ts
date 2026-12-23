@@ -34,6 +34,8 @@ async function main() {
   }
 
   const admin = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  console.log(`Projeto Supabase: ${new URL(url).host} (confira se é o mesmo conectado ao Persona na Vercel)`);
+  console.log(`Conta do estúdio: ${email}\n`);
 
   // 1. bucket de mídia
   const bucketOptions = {
@@ -61,12 +63,18 @@ async function main() {
   }
 
   // 2. conta do dono
-  let existing = null as null | { id: string };
+  let existing = null as null | { id: string; email_confirmed_at?: string | null };
   for (let page = 1; page < 50 && !existing; page++) {
     const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 100 });
     if (error) throw error;
     existing = data.users.find((u) => u.email?.toLowerCase() === email) ?? null;
     if (data.users.length < 100) break;
+  }
+
+  if (existing && !existing.email_confirmed_at) {
+    const { error } = await admin.auth.admin.updateUserById(existing.id, { email_confirm: true });
+    if (error) throw error;
+    console.log(`✓ A conta ${email} não estava confirmada; agora está.`);
   }
 
   if (existing && !reset) {
