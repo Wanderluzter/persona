@@ -3,9 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import BlockEditor from "@/components/BlockEditor";
+import dynamic from "next/dynamic";
+import type { PageBlock } from "@/types/blocks";
 import BlockRenderer from "@/components/BlockRenderer";
 import MediaUploader from "@/components/MediaUploader";
 import type { Block, PostStyle } from "@/types/blocks";
+
+const PageEditor = dynamic(() => import("@/components/page/PageEditor"), { ssr: false });
 
 export interface PostEditorInitial {
   id?: string;
@@ -59,6 +63,8 @@ export default function PostEditor({ initial }: { initial: PostEditorInitial }) 
   const localKey = `persona:draft:${initial.id ?? "new"}`;
   const [restorable, setRestorable] = useState<LocalDraft | null>(null);
   const [localSavedAt, setLocalSavedAt] = useState<number | null>(null);
+  // Muda quando um rascunho do aparelho é restaurado, para o editor da página recarregar.
+  const [restoreKey, setRestoreKey] = useState(0);
   const ready = useRef(false);
   const initialSnap = useRef(
     snapshot({
@@ -127,6 +133,7 @@ export default function PostEditor({ initial }: { initial: PostEditorInitial }) 
     setFeatured(restorable.featured);
     setBlocks(restorable.blocks);
     setStyle(restorable.style);
+    setRestoreKey((k) => k + 1);
     setRestorable(null);
   }
 
@@ -281,7 +288,17 @@ export default function PostEditor({ initial }: { initial: PostEditorInitial }) 
           ))}
         </div>
 
-        {tab === "content" && <BlockEditor blocks={blocks} onChange={setBlocks} />}
+        {tab === "content" &&
+          (blocks.length === 1 && blocks[0].type === "page" ? (
+            // Página livre sozinha: só a folha, sem a moldura de blocos.
+            <PageEditor
+              key={restoreKey}
+              doc={(blocks[0] as PageBlock).data.doc}
+              onChange={(doc) => setBlocks([{ ...(blocks[0] as PageBlock), data: { doc } }])}
+            />
+          ) : (
+            <BlockEditor blocks={blocks} onChange={setBlocks} />
+          ))}
 
         {tab === "style" && (
           <div className="max-w-sm space-y-4">

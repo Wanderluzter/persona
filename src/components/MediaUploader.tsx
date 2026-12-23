@@ -1,8 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { supabaseBrowser } from "@/lib/supabase/browser";
-import { MEDIA_BUCKET } from "@/lib/supabase/env";
+import { uploadMedia } from "@/lib/upload";
 
 interface Props {
   accept?: string;
@@ -19,29 +18,7 @@ export default function MediaUploader({ accept = "image/*,video/*", onUploaded, 
     setUploading(true);
     setError("");
     try {
-      // 1. pede uma URL assinada (só funciona logado)
-      const prep = await fetch("/api/upload", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contentType: file.type, size: file.size })
-      });
-      const ticket = await prep.json();
-      if (!prep.ok) throw new Error(ticket.error || "Upload failed");
-
-      // 2. envia o arquivo direto ao Supabase Storage
-      const { error: upErr } = await supabaseBrowser()
-        .storage.from(MEDIA_BUCKET)
-        .uploadToSignedUrl(ticket.path, ticket.token, file, { contentType: file.type });
-      if (upErr) throw new Error(upErr.message || "Upload failed");
-
-      // 3. registra na biblioteca de mídia
-      const res = await fetch("/api/upload", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ path: ticket.path, filename: file.name })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Upload failed");
+      const data = await uploadMedia(file);
       onUploaded(data.url, data.type);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Upload failed");

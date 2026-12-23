@@ -96,3 +96,116 @@
     font-size: 16px !important;
   }
 }
+
+/* ─── Página livre (editor e página publicada) ─────────────────────────── */
+.page {
+  @apply text-[1.0625rem] leading-8 text-paper/90;
+}
+.page::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+.page > * + * {
+  margin-top: 1rem;
+}
+.page h2,
+.page h3,
+.page h4 {
+  @apply font-display font-medium text-paper;
+}
+.page h2,
+.page-editing h1 {
+  @apply mt-10 text-4xl leading-tight;
+}
+.page h3,
+.page-editing h2 {
+  @apply mt-8 text-2xl leading-snug;
+}
+.page h4,
+.page-editing h3 {
+  @apply mt-6 text-xl;
+}
+.page-editing h1,
+.page-editing h2,
+.page-editing h3 {
+  @apply font-display font-medium text-paper;
+}
+.page a {
+  @apply text-gold underline decoration-gold/40 underline-offset-2;
+}
+.page ul {
+  @apply list-disc pl-6;
+}
+.page ol {
+  @apply list-decimal pl-6;
+}
+.page blockquote {
+  @apply border-l-2 border-gold pl-5 font-display text-xl italic text-paper;
+}
+.page pre {
+  @apply overflow-x-auto rounded-sm bg-ink-700 p-4 font-mono text-sm;
+}
+.page code {
+  @apply rounded-sm bg-ink-700 px-1 font-mono text-[0.9em];
+}
+.page pre code {
+  @apply bg-transparent p-0;
+}
+.page hr {
+  @apply my-8 border-0 border-t border-ink-600;
+  clear: both;
+}
+
+/* Fotos e vídeos: à esquerda ou à direita o texto contorna pelo lado. */
+.page-media {
+  position: relative;
+  margin-top: 0.5rem;
+  margin-bottom: 1rem;
+}
+.page-media[data-align="left"] {
+  float: left;
+  margin-right: 1.75rem;
+}
+.page-media[data-align="right"] {
+  float: right;
+  margin-left: 1.75rem;
+}
+.page-media[data-align="center"] {
+  margin-left: auto;
+  margin-right: auto;
+  clear: both;
+}
+.page-media[data-align="full"] {
+  clear: both;
+}
+/* No celular não sobra lado para o texto: a mídia ocupa a linha inteira. */
+@media (max-width: 640px) {
+  .page-media[data-align="left"],
+  .page-media[data-align="right"] {
+    float: none;
+    width: 100% !important;
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+/* Só no editor */
+.page-editing {
+  outline: none;
+  min-height: 60vh;
+}
+.page-editing .page-media.is-selected > div {
+  outline: 2px solid #2f4b7c;
+  outline-offset: 3px;
+}
+.page-editing p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  @apply text-paper-dim/70;
+}
+.page-editing .ProseMirror-selectednode {
+  outline: none;
+}

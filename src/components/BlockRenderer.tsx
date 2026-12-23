@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { Block } from "@/types/blocks";
+import PageRenderer from "@/components/page/PageRenderer";
 
 function getYoutubeEmbed(url: string) {
   const match = url.match(/(?:youtu\.be\/|v=|embed\/)([a-zA-Z0-9_-]{11})/);
@@ -172,6 +173,8 @@ function BlockItem({ block }: { block: Block }) {
           </a>
         </div>
       );
+    case "page":
+      return <PageRenderer doc={block.data.doc} />;
     case "embed":
       return <div dangerouslySetInnerHTML={{ __html: block.data.html }} />;
     default:

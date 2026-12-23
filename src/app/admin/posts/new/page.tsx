@@ -18,7 +18,7 @@ export default async function NewPostPage() {
           tags: "",
           status: "draft",
           featured: false,
-          contentJson: [{ id: "first", type: "paragraph", data: { text: "", size: "base", align: "left" } }],
+          contentJson: [{ id: "page", type: "page", data: { doc: { type: "doc", content: [{ type: "paragraph" }] } } }],
           styleJson: { accent: "#2F4B7C", maxWidth: "medium", background: "ink", coverOverlay: true }
         }}
       />
