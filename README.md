@@ -9,7 +9,7 @@ Seu lugar para escrever e publicar: página inicial, lista de posts com filtros 
 ## Publicar (Vercel + Supabase)
 
 1. **Vercel → Add New → Project →** importe este repositório.
-2. No projeto, **Storage → Connect Database → Supabase** (ou Marketplace → Supabase) e crie o banco. A integração cria sozinha as variáveis `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `POSTGRES_PRISMA_URL` e `POSTGRES_URL_NON_POOLING`.
+2. No projeto, **Storage → Connect Database → Supabase** (ou Marketplace → Supabase) e crie o banco. Ao conectar, marque **Production, Preview e Development** e deixe o prefixo das variáveis vazio. A integração cria `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `POSTGRES_PRISMA_URL`, `POSTGRES_URL_NON_POOLING` e outras. Se `POSTGRES_URL_NON_POOLING` faltar, o build usa `POSTGRES_PRISMA_URL` (ou `POSTGRES_URL`) na porta 5432; sem nenhuma das três, o build para e diz o que conectar.
 3. Em **Settings → Environment Variables**, adicione `OWNER_EMAIL` (o seu e-mail; só ele entra no estúdio) e `SITE_URL` (o endereço final, ex. `https://persona-xxxx.vercel.app`).
 4. **Deploy.** O build roda as migrações (`prisma migrate deploy`) e cria as tabelas.
 5. No painel do Supabase: **Authentication → Sign In / Providers → Email**, desligue **Allow new users to sign up**. (Mesmo ligado, só o `OWNER_EMAIL` entra; desligar evita contas soltas.)
@@ -20,6 +20,8 @@ Seu lugar para escrever e publicar: página inicial, lista de posts com filtros 
    npx vercel env pull .env   # ou copie as variáveis para o .env à mão (veja .env.example)
    npm run setup
    ```
+
+   Se o `vercel env pull` trouxer as chaves vazias (variáveis marcadas como sensíveis não descem), copie do painel do Supabase para o `.env`: **Project Settings → API Keys** (a URL do projeto, a chave *publishable* e a *secret*). O `setup` só precisa de `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY` e `OWNER_EMAIL`.
 
    O `setup` mostra uma **senha temporária uma única vez**. Entre em `/admin/login` com ela; o Persona pede uma senha nova (12 caracteres ou mais) antes de qualquer coisa.
 
@@ -52,7 +54,7 @@ Precisa de um projeto Supabase (pode ser o mesmo da Vercel ou um só para testes
 ```bash
 npm install
 cp .env.example .env     # preencha com os dados do Supabase e o OWNER_EMAIL
-npx prisma migrate deploy
+npm run db:migrate
 npm run setup            # bucket + sua conta com senha temporária
 npm run seed             # opcional: um post de exemplo
 npm run dev

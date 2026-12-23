@@ -1,7 +1,7 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
-import { supabaseAnonKey, supabaseUrl } from "./env";
+import { supabaseAnonKey, supabaseSecretKey, supabaseUrl } from "./env";
 import { hardened } from "./cookies";
 
 /**
@@ -32,9 +32,7 @@ export function supabaseServer() {
  * usado depois de conferir que quem pede é o dono do site. Nunca vai ao navegador.
  */
 export function supabaseAdmin() {
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!key) throw new Error("SUPABASE_SERVICE_ROLE_KEY is not set");
-  return createClient(supabaseUrl(), key, {
+  return createClient(supabaseUrl(), supabaseSecretKey(), {
     auth: { persistSession: false, autoRefreshToken: false }
   });
 }

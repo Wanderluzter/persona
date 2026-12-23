@@ -4,19 +4,20 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && prisma migrate deploy && next build",
+    "build": "prisma generate && node scripts/db-env.mjs prisma migrate deploy && next build",
     "build:local": "prisma generate && next build",
     "start": "next start",
     "lint": "next lint",
     "setup": "tsx scripts/setup.ts",
     "seed": "tsx prisma/seed.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:migrate": "node scripts/db-env.mjs prisma migrate deploy"
   },
   "dependencies": {
     "@prisma/client": "^5.20.0",
     "@supabase/ssr": "^0.5.1",
     "@supabase/supabase-js": "^2.45.4",
-    "next": "14.2.15",
+    "next": "14.2.35",
     "prisma": "^5.20.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

@@ -3,7 +3,7 @@
  * npm run setup -- --reset → gera uma nova senha temporária (se você esquecer a sua)
  *
  * Precisa no .env (ou no ambiente):
- *   NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, OWNER_EMAIL
+ *   NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY (ou SUPABASE_SERVICE_ROLE_KEY), OWNER_EMAIL
  *
  * O que faz:
  *   1. cria o bucket "media" (público para leitura, até 50 MB, só imagem e vídeo)
@@ -25,12 +25,12 @@ function tempPassword() {
 async function main() {
   loadDotEnv();
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
   const email = process.env.OWNER_EMAIL?.trim().toLowerCase();
   const reset = process.argv.includes("--reset");
 
   if (!url || !key || !email) {
-    throw new Error("Set NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY and OWNER_EMAIL first.");
+    throw new Error("Set NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY (or SUPABASE_SERVICE_ROLE_KEY) and OWNER_EMAIL first.");
   }
 
   const admin = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
