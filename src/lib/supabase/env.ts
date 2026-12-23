@@ -7,9 +7,25 @@ export function supabaseUrl(): string {
   return url;
 }
 
+/**
+ * Chave pública. A integração atual da Vercel cria a "publishable key"
+ * (NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY); projetos mais antigos usam a "anon key".
+ * As duas servem.
+ */
 export function supabaseAnonKey(): string {
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!key) throw new Error("NEXT_PUBLIC_SUPABASE_ANON_KEY is not set");
+  const key =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    process.env.SUPABASE_PUBLISHABLE_KEY ||
+    process.env.SUPABASE_ANON_KEY;
+  if (!key) throw new Error("Supabase public key is not set (NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY or NEXT_PUBLIC_SUPABASE_ANON_KEY)");
+  return key;
+}
+
+/** Chave secreta (só servidor): "secret key" nova ou "service_role" antiga. */
+export function supabaseSecretKey(): string {
+  const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) throw new Error("Supabase secret key is not set (SUPABASE_SECRET_KEY or SUPABASE_SERVICE_ROLE_KEY)");
   return key;
 }
 
