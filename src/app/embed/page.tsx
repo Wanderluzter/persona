@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 
 // Janela que o portfólio mostra na página "Sobre mim", dentro da seção
 // "Um convite para me conhecer". Só mostra posts publicados.
-// Use ?lang=pt ou ?lang=en para os textos fixos (o portfólio manda o idioma atual).
+// Use ?lang=pt ou ?lang=en para os textos fixos (o portfólio manda o idioma atual)
+// e ?theme=dark para forçar o modo escuro.
 // Os links abrem numa aba nova, fora do portfólio.
 
 export const dynamic = "force-dynamic";
@@ -28,7 +29,7 @@ const TEXT = {
   }
 };
 
-export default async function EmbedPage({ searchParams }: { searchParams: { lang?: string } }) {
+export default async function EmbedPage({ searchParams }: { searchParams: { lang?: string; theme?: string } }) {
   const lang = searchParams.lang === "pt" ? "pt" : "en";
   const t = TEXT[lang];
 
@@ -43,7 +44,10 @@ export default async function EmbedPage({ searchParams }: { searchParams: { lang
     d ? d.toLocaleDateString(lang === "pt" ? "pt-BR" : "en-US", { year: "numeric", month: "short", day: "numeric" }) : "";
 
   return (
-    <div lang={lang} className="min-h-screen bg-ink-900 px-5 py-6 sm:px-8 sm:py-8">
+    <div
+      lang={lang}
+      className={`min-h-screen bg-ink-900 px-5 py-6 sm:px-8 sm:py-8 ${searchParams.theme === "dark" ? "dark" : ""}`}
+    >
       <p className="eyebrow mb-2">{t.eyebrow}</p>
       <h1 className="font-display text-3xl font-medium leading-tight text-paper sm:text-4xl">
         {t.title}

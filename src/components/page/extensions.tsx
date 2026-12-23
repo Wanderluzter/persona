@@ -2,7 +2,9 @@
 
 import { Node, mergeAttributes } from "@tiptap/core";
 import { NodeViewWrapper, ReactNodeViewRenderer, type NodeViewProps } from "@tiptap/react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
+import { uploadMedia } from "@/lib/upload";
+import { safeUrl } from "@/lib/page/media";
 import { mediaAlign, mediaWidth, videoEmbedUrl, type MediaAlign } from "@/lib/page/media";
 
 // Fotos, GIFs e vídeos da página livre. São blocos que se arrastam para
@@ -116,8 +118,86 @@ function MediaFrame({
   );
 }
 
+/** Espaço vazio deixado ao arrastar Photo/Video da barra lateral: escolha o arquivo ou o link. */
+function MediaPlaceholder({ props, kind }: { props: NodeViewProps; kind: "image" | "video" }) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function onFile(file: File | undefined) {
+    if (!file) return;
+    setBusy(true);
+    setError("");
+    try {
+      const { url, type } = await uploadMedia(file);
+      props.updateAttributes(type === "video" ? { src: url, kind: "file" } : { src: url });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Upload failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function fromLink() {
+    const raw = window.prompt(kind === "image" ? "Image or GIF address (https://…)" : "YouTube or Vimeo link");
+    if (!raw) return;
+    if (kind === "image") {
+      const src = safeUrl(raw);
+      if (src) props.updateAttributes({ src });
+    } else if (videoEmbedUrl(raw)) {
+      props.updateAttributes({ src: raw.trim(), kind: "embed" });
+    } else {
+      setError("Only YouTube and Vimeo links can be embedded.");
+    }
+  }
+
+  return (
+    <NodeViewWrapper as="figure" data-align="full" className="page-media" style={{ width: "100%" }}>
+      <div
+        contentEditable={false}
+        data-drag-handle
+        draggable
+        className="flex flex-col items-center gap-3 rounded-sm border border-dashed border-ink-600 bg-ink-700/50 px-4 py-8 text-center"
+      >
+        <p className="font-mono text-[11px] uppercase tracking-widest text-paper-dim">
+          {kind === "image" ? "Photo or GIF" : "Video"}
+        </p>
+        <div className="flex flex-wrap justify-center gap-2">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => fileRef.current?.click()}
+            className="rounded-sm bg-gold px-3 py-1.5 text-sm text-ink-900 disabled:opacity-60"
+          >
+            {busy ? "Uploading…" : kind === "image" ? "Upload a photo" : "Upload a video"}
+          </button>
+          <button type="button" onClick={fromLink} className="rounded-sm border border-ink-600 px-3 py-1.5 text-sm text-paper-dim hover:text-paper">
+            {kind === "image" ? "From a link" : "YouTube or Vimeo link"}
+          </button>
+          <button type="button" onClick={() => props.deleteNode()} className="px-2 py-1.5 text-sm text-paper-dim hover:text-margin">
+            Remove
+          </button>
+        </div>
+        {error && <p className="text-sm text-margin">{error}</p>}
+        <input
+          ref={fileRef}
+          type="file"
+          accept={kind === "image" ? "image/*" : "video/mp4,video/webm,video/quicktime"}
+          className="hidden"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            onFile(f);
+          }}
+        />
+      </div>
+    </NodeViewWrapper>
+  );
+}
+
 function ImageView(props: NodeViewProps) {
   const { src, alt } = props.node.attrs as { src: string; alt?: string };
+  if (!src) return <MediaPlaceholder props={props} kind="image" />;
   return (
     <MediaFrame props={props} framed>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -128,6 +208,7 @@ function ImageView(props: NodeViewProps) {
 
 function VideoView(props: NodeViewProps) {
   const { src, kind } = props.node.attrs as { src: string; kind: string };
+  if (!src) return <MediaPlaceholder props={props} kind="video" />;
   const embed = kind === "embed" ? videoEmbedUrl(src) : null;
   return (
     <MediaFrame props={props} framed={false}>

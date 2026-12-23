@@ -60,9 +60,10 @@ export function mediaWidth(raw: unknown, fallback = 50): number {
   return Math.min(100, Math.max(20, Math.round(n)));
 }
 
-/** Cor de texto permitida (hex ou rgb), ou null. */
+/** Cor de texto permitida (tintas do tema, hex ou rgb), ou null. */
 export function safeColor(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
   const v = raw.trim();
+  if (/^var\(--ink-(blue|red|pencil)\)$/.test(v)) return v;
   return /^#[0-9a-f]{3,8}$/i.test(v) || /^rgba?\([\d\s.,%]+\)$/i.test(v) ? v : null;
 }

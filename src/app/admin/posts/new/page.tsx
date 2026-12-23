@@ -7,8 +7,6 @@ export default async function NewPostPage() {
   await requireOwnerPage();
   return (
     <div>
-      <p className="eyebrow mb-2">New post</p>
-      <h1 className="mb-8 font-display text-3xl text-paper">Write</h1>
       <PostEditor
         initial={{
           title: "",

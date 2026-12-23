@@ -1,32 +1,33 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
+  darkMode: "class",
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        // Visual de caderno: os nomes ficaram, as cores viraram papel e tinta.
-        // "ink-*" são os tons de papel (fundos e linhas); "paper" é a tinta do texto;
-        // "gold" é o azul de caneta-tinteiro usado como destaque; "margin" é a
-        // linha vermelha de margem do caderno.
+        // Visual de caderno. As cores vêm de variáveis CSS (globals.css), que
+        // trocam no modo escuro. "ink-*" são os tons de papel (fundos e linhas);
+        // "paper" é a tinta do texto; "gold" é o azul de caneta usado como
+        // destaque; "margin" é a linha vermelha de margem do caderno.
         ink: {
-          DEFAULT: "#F7F3EA",
-          900: "#F2EDE2",
-          800: "#F7F3EA",
-          700: "#ECE6D9",
-          600: "#DCD4C4"
+          DEFAULT: "rgb(var(--c-ink-800) / <alpha-value>)",
+          900: "rgb(var(--c-ink-900) / <alpha-value>)",
+          800: "rgb(var(--c-ink-800) / <alpha-value>)",
+          700: "rgb(var(--c-ink-700) / <alpha-value>)",
+          600: "rgb(var(--c-ink-600) / <alpha-value>)"
         },
         paper: {
-          DEFAULT: "#262420",
-          dim: "#6B665D"
+          DEFAULT: "rgb(var(--c-paper) / <alpha-value>)",
+          dim: "rgb(var(--c-paper-dim) / <alpha-value>)"
         },
         gold: {
-          DEFAULT: "#2F4B7C",
-          light: "#3E5F98",
-          dim: "#8796B3"
+          DEFAULT: "rgb(var(--c-gold) / <alpha-value>)",
+          light: "rgb(var(--c-gold-light) / <alpha-value>)",
+          dim: "rgb(var(--c-gold-dim) / <alpha-value>)"
         },
-        margin: "#D27C6B",
-        moss: "#4E6B4F"
+        margin: "rgb(var(--c-margin) / <alpha-value>)",
+        moss: "rgb(var(--c-moss) / <alpha-value>)"
       },
       fontFamily: {
         display: ["var(--font-fraunces)", "Georgia", "serif"],
