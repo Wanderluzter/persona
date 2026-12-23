@@ -25,7 +25,7 @@ export default async function LandingPage() {
   return (
     <div>
       {/* Hero */}
-      <section className="border-b border-ink-600">
+      <section className="ruled margin-line border-b border-ink-600">
         <div className="mx-auto max-w-wide px-6 pb-16 pt-14 sm:pt-24">
           <div className="flex items-center gap-3">
             <span className="stamp">Issue {String(count).padStart(3, "0")}</span>
@@ -60,7 +60,8 @@ export default async function LandingPage() {
             <p className="eyebrow mb-6">Latest post</p>
             <Link href={`/posts/${featured.slug}`} className="group grid gap-8 sm:grid-cols-2">
               {featured.coverImage ? (
-                <div className="relative aspect-[16/10] overflow-hidden rounded-sm">
+                <div className="photo">
+                <div className="relative aspect-[16/10] overflow-hidden">
                   <Image
                     src={featured.coverImage}
                     alt=""
@@ -69,6 +70,7 @@ export default async function LandingPage() {
                     sizes="(max-width: 640px) 100vw, 50vw"
                     priority
                   />
+                </div>
                 </div>
               ) : (
                 <div className="flex aspect-[16/10] items-center justify-center rounded-sm border border-ink-600 bg-ink-800">

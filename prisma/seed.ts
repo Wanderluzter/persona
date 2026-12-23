@@ -52,7 +52,7 @@ async function main() {
             }
           }
         ]),
-        styleJson: JSON.stringify({ maxWidth: "medium", accent: "#C98A2C" })
+        styleJson: JSON.stringify({ maxWidth: "medium", accent: "#2F4B7C" })
       }
     });
     console.log("Sample post created.");

@@ -5,23 +5,28 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // Visual de caderno: os nomes ficaram, as cores viraram papel e tinta.
+        // "ink-*" são os tons de papel (fundos e linhas); "paper" é a tinta do texto;
+        // "gold" é o azul de caneta-tinteiro usado como destaque; "margin" é a
+        // linha vermelha de margem do caderno.
         ink: {
-          DEFAULT: "#14171F",
-          900: "#0D0F15",
-          800: "#14171F",
-          700: "#1B1F2A",
-          600: "#262B38"
+          DEFAULT: "#F7F3EA",
+          900: "#F2EDE2",
+          800: "#F7F3EA",
+          700: "#ECE6D9",
+          600: "#DCD4C4"
         },
         paper: {
-          DEFAULT: "#ECE9E1",
-          dim: "#B9B6AC"
+          DEFAULT: "#262420",
+          dim: "#6B665D"
         },
         gold: {
-          DEFAULT: "#C98A2C",
-          light: "#E0AC5C",
-          dim: "#8A611F"
+          DEFAULT: "#2F4B7C",
+          light: "#3E5F98",
+          dim: "#8796B3"
         },
-        moss: "#5C7A5E"
+        margin: "#D27C6B",
+        moss: "#4E6B4F"
       },
       fontFamily: {
         display: ["var(--font-fraunces)", "Georgia", "serif"],

@@ -50,7 +50,7 @@ export default async function PostPage({ params }: { params: { slug: string } })
   const tags = parseTags(post.tags);
 
   const isPaper = style.background === "paper";
-  const accent = style.accent || "#C98A2C";
+  const accent = style.accent || "#2F4B7C";
 
   const related = await prisma.post.findMany({
     where: {
@@ -70,17 +70,18 @@ export default async function PostPage({ params }: { params: { slug: string } })
       {style.customCss && <style dangerouslySetInnerHTML={{ __html: style.customCss }} />}
 
       {post.coverImage && (
-        <div className="relative aspect-[21/9] w-full overflow-hidden">
-          <Image src={post.coverImage} alt="" fill priority className="object-cover" sizes="100vw" />
-          {style.coverOverlay !== false && (
-            <div className="absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/20 to-transparent" />
-          )}
+        <div className="mx-auto max-w-wide px-6 pt-10">
+          <div className="photo">
+            <div className="relative aspect-[21/9] w-full overflow-hidden">
+              <Image src={post.coverImage} alt="" fill priority className="object-cover" sizes="100vw" />
+            </div>
+          </div>
         </div>
       )}
 
       <div
         className={`mx-auto px-6 ${maxWidthClass[style.maxWidth ?? "medium"]} ${
-          post.coverImage ? "-mt-20 relative" : "pt-16"
+          post.coverImage ? "pt-12" : "pt-16"
         } pb-24`}
       >
         <header className="mb-10">

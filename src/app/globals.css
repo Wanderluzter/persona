@@ -10,12 +10,22 @@
     scroll-behavior: smooth;
   }
   ::selection {
-    background: #c98a2c;
-    color: #14171f;
+    background: #2f4b7c;
+    color: #f7f3ea;
   }
   :focus-visible {
-    outline: 2px solid #c98a2c;
+    outline: 2px solid #2f4b7c;
     outline-offset: 2px;
+  }
+
+  /* Papel: um grão bem leve sobre o fundo creme. */
+  :root {
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.3 0 0 0 0 0.22 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  body,
+  .bg-ink-800,
+  .bg-ink-900 {
+    background-image: var(--grain);
   }
 }
 
@@ -28,6 +38,34 @@
   }
   .rule {
     @apply h-px w-full bg-ink-600;
+  }
+  /* Folha pautada: linhas azuis bem claras a cada 2rem. */
+  .ruled {
+    background-image: var(--grain),
+      repeating-linear-gradient(to bottom, transparent 0, transparent calc(2rem - 1px), rgba(47, 75, 124, 0.1) calc(2rem - 1px), rgba(47, 75, 124, 0.1) 2rem);
+  }
+  /* Linha vermelha de margem, como num caderno. */
+  .margin-line {
+    position: relative;
+  }
+  .margin-line::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 1.25rem;
+    width: 1px;
+    background: rgba(210, 124, 107, 0.45);
+    pointer-events: none;
+  }
+  @media (min-width: 640px) {
+    .margin-line::before {
+      left: 2.5rem;
+    }
+  }
+  /* Foto revelada: moldura branca e uma sombra leve. */
+  .photo {
+    @apply bg-white p-2 pb-3 shadow-[0_1px_2px_rgba(38,36,32,0.08),0_8px_24px_-12px_rgba(38,36,32,0.25)];
   }
   .stamp {
     @apply inline-block -rotate-2 rounded-sm border border-gold/40 px-2 py-0.5 font-mono text-[11px] uppercase tracking-wider text-gold;
