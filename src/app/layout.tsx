@@ -37,7 +37,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F7F3EA",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F7F3EA" },
+    { media: "(prefers-color-scheme: dark)", color: "#1E1E1B" }
+  ],
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover"
@@ -45,7 +48,15 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${inter.variable} ${mono.variable}`}>
+    <html lang="en" className={`${fraunces.variable} ${inter.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Aplica o tema (claro/escuro) antes de pintar, para não piscar. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem("persona-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`
+          }}
+        />
+      </head>
       <body className="bg-ink-800 text-paper font-body antialiased selection:bg-gold selection:text-ink-900">
         <SiteChrome>
           <Navbar />

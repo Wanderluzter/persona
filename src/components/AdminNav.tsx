@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import ThemeToggle from "@/components/ThemeToggle";
 
 export default function AdminNav({ email }: { email: string | null }) {
   const pathname = usePathname();
@@ -37,6 +38,7 @@ export default function AdminNav({ email }: { email: string | null }) {
           <Link href="/" className="text-sm text-paper-dim transition hover:text-paper">
             Site
           </Link>
+          <ThemeToggle />
           <button
             onClick={signOut}
             disabled={leaving}

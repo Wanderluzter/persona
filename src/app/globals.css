@@ -9,12 +9,50 @@
   html {
     scroll-behavior: smooth;
   }
+  /* Cores (canais RGB). Claro: papel creme e tinta. Escuro: papel de noite e giz. */
+  :root {
+    --c-ink-900: 242 237 226;
+    --c-ink-800: 247 243 234;
+    --c-ink-700: 236 230 217;
+    --c-ink-600: 220 212 196;
+    --c-paper: 38 36 32;
+    --c-paper-dim: 107 102 93;
+    --c-gold: 47 75 124;
+    --c-gold-light: 62 95 152;
+    --c-gold-dim: 135 150 179;
+    --c-margin: 210 124 107;
+    --c-moss: 78 107 79;
+    --c-photo: 255 255 255;
+    /* Cores de tinta que o editor usa no texto; mudam com o tema. */
+    --ink-blue: #2f4b7c;
+    --ink-red: #b4513f;
+    --ink-pencil: #7a746a;
+    color-scheme: light;
+  }
+  .dark {
+    --c-ink-900: 23 23 21;
+    --c-ink-800: 30 30 27;
+    --c-ink-700: 40 39 36;
+    --c-ink-600: 58 56 52;
+    --c-paper: 232 227 216;
+    --c-paper-dim: 156 150 139;
+    --c-gold: 143 170 214;
+    --c-gold-light: 170 193 230;
+    --c-gold-dim: 92 110 140;
+    --c-margin: 196 116 100;
+    --c-moss: 132 166 133;
+    --c-photo: 44 43 40;
+    --ink-blue: #8faad6;
+    --ink-red: #e0907e;
+    --ink-pencil: #a49e93;
+    color-scheme: dark;
+  }
   ::selection {
-    background: #2f4b7c;
-    color: #f7f3ea;
+    background: rgb(var(--c-gold));
+    color: rgb(var(--c-ink-800));
   }
   :focus-visible {
-    outline: 2px solid #2f4b7c;
+    outline: 2px solid rgb(var(--c-gold));
     outline-offset: 2px;
   }
 
@@ -42,7 +80,7 @@
   /* Folha pautada: linhas azuis bem claras a cada 2rem. */
   .ruled {
     background-image: var(--grain),
-      repeating-linear-gradient(to bottom, transparent 0, transparent calc(2rem - 1px), rgba(47, 75, 124, 0.1) calc(2rem - 1px), rgba(47, 75, 124, 0.1) 2rem);
+      repeating-linear-gradient(to bottom, transparent 0, transparent calc(2rem - 1px), rgb(var(--c-gold) / 0.1) calc(2rem - 1px), rgb(var(--c-gold) / 0.1) 2rem);
   }
   /* Linha vermelha de margem, como num caderno. */
   .margin-line {
@@ -55,7 +93,7 @@
     bottom: 0;
     left: 1.25rem;
     width: 1px;
-    background: rgba(210, 124, 107, 0.45);
+    background: rgb(var(--c-margin) / 0.45);
     pointer-events: none;
   }
   @media (min-width: 640px) {
@@ -65,7 +103,8 @@
   }
   /* Foto revelada: moldura branca e uma sombra leve. */
   .photo {
-    @apply bg-white p-2 pb-3 shadow-[0_1px_2px_rgba(38,36,32,0.08),0_8px_24px_-12px_rgba(38,36,32,0.25)];
+    @apply p-2 pb-3 shadow-[0_1px_2px_rgba(0,0,0,0.08),0_8px_24px_-12px_rgba(0,0,0,0.3)];
+    background-color: rgb(var(--c-photo));
   }
   .stamp {
     @apply inline-block -rotate-2 rounded-sm border border-gold/40 px-2 py-0.5 font-mono text-[11px] uppercase tracking-wider text-gold;
@@ -95,4 +134,117 @@
   select {
     font-size: 16px !important;
   }
+}
+
+/* ─── Página livre (editor e página publicada) ─────────────────────────── */
+.page {
+  @apply text-[1.0625rem] leading-8 text-paper/90;
+}
+.page::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+.page > * + * {
+  margin-top: 1rem;
+}
+.page h2,
+.page h3,
+.page h4 {
+  @apply font-display font-medium text-paper;
+}
+.page h2,
+.page-editing h1 {
+  @apply mt-10 text-4xl leading-tight;
+}
+.page h3,
+.page-editing h2 {
+  @apply mt-8 text-2xl leading-snug;
+}
+.page h4,
+.page-editing h3 {
+  @apply mt-6 text-xl;
+}
+.page-editing h1,
+.page-editing h2,
+.page-editing h3 {
+  @apply font-display font-medium text-paper;
+}
+.page a {
+  @apply text-gold underline decoration-gold/40 underline-offset-2;
+}
+.page ul {
+  @apply list-disc pl-6;
+}
+.page ol {
+  @apply list-decimal pl-6;
+}
+.page blockquote {
+  @apply border-l-2 border-gold pl-5 font-display text-xl italic text-paper;
+}
+.page pre {
+  @apply overflow-x-auto rounded-sm bg-ink-700 p-4 font-mono text-sm;
+}
+.page code {
+  @apply rounded-sm bg-ink-700 px-1 font-mono text-[0.9em];
+}
+.page pre code {
+  @apply bg-transparent p-0;
+}
+.page hr {
+  @apply my-8 border-0 border-t border-ink-600;
+  clear: both;
+}
+
+/* Fotos e vídeos: à esquerda ou à direita o texto contorna pelo lado. */
+.page-media {
+  position: relative;
+  margin-top: 0.5rem;
+  margin-bottom: 1rem;
+}
+.page-media[data-align="left"] {
+  float: left;
+  margin-right: 1.75rem;
+}
+.page-media[data-align="right"] {
+  float: right;
+  margin-left: 1.75rem;
+}
+.page-media[data-align="center"] {
+  margin-left: auto;
+  margin-right: auto;
+  clear: both;
+}
+.page-media[data-align="full"] {
+  clear: both;
+}
+/* No celular não sobra lado para o texto: a mídia ocupa a linha inteira. */
+@media (max-width: 640px) {
+  .page-media[data-align="left"],
+  .page-media[data-align="right"] {
+    float: none;
+    width: 100% !important;
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+/* Só no editor */
+.page-editing {
+  outline: none;
+  min-height: 60vh;
+}
+.page-editing .page-media.is-selected > div {
+  outline: 2px solid rgb(var(--c-gold));
+  outline-offset: 3px;
+}
+.page-editing p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  @apply text-paper-dim/70;
+}
+.page-editing .ProseMirror-selectednode {
+  outline: none;
 }

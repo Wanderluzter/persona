@@ -13,8 +13,6 @@ export default async function EditPostPage({ params }: { params: { id: string } 
 
   return (
     <div>
-      <p className="eyebrow mb-2">Editing</p>
-      <h1 className="mb-8 font-display text-3xl text-paper">{post.title}</h1>
       <PostEditor
         initial={{
           id: post.id,

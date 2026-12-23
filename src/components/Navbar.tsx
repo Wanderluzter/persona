@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ThemeToggle from "@/components/ThemeToggle";
 
 export default function Navbar() {
   const siteName = process.env.SITE_NAME || "Persona";
@@ -17,6 +18,7 @@ export default function Navbar() {
           <Link href="/#about" className="hidden transition hover:text-gold sm:inline">
             About
           </Link>
+          <ThemeToggle />
         </nav>
       </div>
     </header>

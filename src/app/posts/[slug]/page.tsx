@@ -50,7 +50,9 @@ export default async function PostPage({ params }: { params: { slug: string } })
   const tags = parseTags(post.tags);
 
   const isPaper = style.background === "paper";
-  const accent = style.accent || "#2F4B7C";
+  // O azul padrão segue o tema (claro/escuro); uma cor escolhida no post fica fixa.
+  const accent =
+    style.accent && style.accent.toUpperCase() !== "#2F4B7C" ? style.accent : "rgb(var(--c-gold))";
 
   const related = await prisma.post.findMany({
     where: {

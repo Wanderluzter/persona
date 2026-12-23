@@ -1,6 +1,7 @@
 import slugifyLib from "slugify";
 import readingTimeLib from "reading-time";
 import type { Block } from "@/types/blocks";
+import { pageText } from "@/lib/page/text";
 
 export function slugify(input: string) {
   return slugifyLib(input, { lower: true, strict: true, trim: true });
@@ -18,6 +19,8 @@ export function blocksToPlainText(blocks: Block[]): string {
           return b.data.code ?? "";
         case "columns":
           return [b.data.left, b.data.right].join(" ");
+        case "page":
+          return pageText(b.data.doc);
         default:
           return "";
       }
