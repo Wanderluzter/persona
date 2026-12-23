@@ -290,11 +290,11 @@ export default function PostEditor({ initial }: { initial: PostEditorInitial }) 
               <div className="flex items-center gap-2">
                 <input
                   type="color"
-                  value={style.accent ?? "#C98A2C"}
+                  value={style.accent ?? "#2F4B7C"}
                   onChange={(e) => setStyle({ ...style, accent: e.target.value })}
                   className="h-9 w-14 rounded-sm border border-ink-600 bg-ink-800"
                 />
-                <span className="font-mono text-xs text-paper-dim">{style.accent ?? "#C98A2C"}</span>
+                <span className="font-mono text-xs text-paper-dim">{style.accent ?? "#2F4B7C"}</span>
               </div>
             </div>
             <div>
@@ -316,18 +316,10 @@ export default function PostEditor({ initial }: { initial: PostEditorInitial }) 
                 value={style.background ?? "ink"}
                 onChange={(e) => setStyle({ ...style, background: e.target.value as PostStyle["background"] })}
               >
-                <option value="ink">Dark (site default)</option>
-                <option value="paper">Light</option>
+                <option value="ink">Paper (site default)</option>
+                <option value="paper">Ink (dark page)</option>
               </select>
             </div>
-            <label className="flex items-center gap-2 text-sm text-paper-dim">
-              <input
-                type="checkbox"
-                checked={style.coverOverlay !== false}
-                onChange={(e) => setStyle({ ...style, coverOverlay: e.target.checked })}
-              />
-              Dark gradient over cover image
-            </label>
             <div>
               <label className={labelCls}>Custom CSS (advanced)</label>
               <textarea
@@ -349,7 +341,7 @@ export default function PostEditor({ initial }: { initial: PostEditorInitial }) 
             className={`rounded-sm border border-ink-600 p-8 ${
               style.background === "paper" ? "bg-paper text-ink-900" : "bg-ink-900"
             }`}
-            style={{ ["--accent" as string]: style.accent ?? "#C98A2C" }}
+            style={{ ["--accent" as string]: style.accent ?? "#2F4B7C" }}
           >
             <h2 className="mb-6 font-display text-3xl">{title || "Untitled post"}</h2>
             <BlockRenderer blocks={blocks} />

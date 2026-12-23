@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   description: process.env.SITE_DESCRIPTION || "Essays, notes and other writing.",
   metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
   applicationName: siteName,
-  appleWebApp: { capable: true, title: siteName, statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: siteName, statusBarStyle: "default" },
   icons: {
     icon: [{ url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" }],
     apple: "/icons/apple-touch-icon.png"
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#14171F",
+  themeColor: "#F7F3EA",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover"

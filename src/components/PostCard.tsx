@@ -30,7 +30,8 @@ export default function PostCard({ post, index }: { post: PostCardData; index?: 
         )}
 
         {post.coverImage && (
-          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-sm sm:w-48 sm:shrink-0">
+          <div className="photo w-full sm:w-48 sm:shrink-0">
+          <div className="relative aspect-[4/3] w-full overflow-hidden">
             <Image
               src={post.coverImage}
               alt=""
@@ -38,6 +39,7 @@ export default function PostCard({ post, index }: { post: PostCardData; index?: 
               className="object-cover transition duration-500 group-hover:scale-105"
               sizes="(max-width: 640px) 100vw, 192px"
             />
+          </div>
           </div>
         )}
 

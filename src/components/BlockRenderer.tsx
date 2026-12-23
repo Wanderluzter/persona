@@ -46,7 +46,7 @@ function BlockItem({ block }: { block: Block }) {
       const sizes = { sm: "text-sm", base: "text-base", lg: "text-lg" };
       return (
         <p
-          className={`text-paper-dim ${sizes[block.data.size ?? "base"]} ${
+          className={`text-paper/90 ${sizes[block.data.size ?? "base"]} ${
             block.data.align === "center" ? "text-center" : ""
           }`}
         >
@@ -58,14 +58,16 @@ function BlockItem({ block }: { block: Block }) {
       if (!block.data.url) return null;
       return (
         <figure className={`mx-auto ${widthClass[block.data.width ?? "wide"]}`}>
-          <div className="relative aspect-video w-full overflow-hidden">
-            <Image
-              src={block.data.url}
-              alt={block.data.caption ?? ""}
-              fill
-              className={`object-cover ${block.data.rounded ? "rounded-md" : ""}`}
-              sizes="100vw"
-            />
+          <div className={block.data.rounded ? "" : "photo"}>
+            <div className="relative aspect-video w-full overflow-hidden">
+              <Image
+                src={block.data.url}
+                alt={block.data.caption ?? ""}
+                fill
+                className={`object-cover ${block.data.rounded ? "rounded-md" : ""}`}
+                sizes="100vw"
+              />
+            </div>
           </div>
           {block.data.caption && (
             <figcaption className="mt-2 text-center font-mono text-xs text-paper-dim">
@@ -80,8 +82,10 @@ function BlockItem({ block }: { block: Block }) {
       return (
         <div className={`grid gap-3 ${cols[block.data.columns]}`}>
           {block.data.images.map((img, i) => (
-            <div key={i} className="relative aspect-square overflow-hidden rounded-sm">
-              <Image src={img.url} alt={img.caption ?? ""} fill className="object-cover" sizes="33vw" />
+            <div key={i} className="photo">
+              <div className="relative aspect-square overflow-hidden">
+                <Image src={img.url} alt={img.caption ?? ""} fill className="object-cover" sizes="33vw" />
+              </div>
             </div>
           ))}
         </div>

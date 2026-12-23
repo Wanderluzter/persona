@@ -174,8 +174,9 @@ function BlockFields({
       return (
         <div className="space-y-2">
           <textarea
-            className={inputCls()}
-            rows={4}
+            className={`${inputCls()} ruled leading-8`}
+            style={{ backgroundAttachment: "local" }}
+            rows={6}
             value={block.data.text}
             onChange={(e) => onUpdate({ text: e.target.value })}
             placeholder="Paragraph text"
