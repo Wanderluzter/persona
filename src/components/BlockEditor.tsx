@@ -4,6 +4,9 @@ import { useState } from "react";
 import type { Block, BlockType } from "@/types/blocks";
 import { emptyBlock } from "@/types/blocks";
 import MediaUploader from "@/components/MediaUploader";
+import dynamic from "next/dynamic";
+
+const PageEditor = dynamic(() => import("@/components/page/PageEditor"), { ssr: false });
 
 const BLOCK_LABELS: Record<BlockType, string> = {
   heading: "Heading",
@@ -16,7 +19,8 @@ const BLOCK_LABELS: Record<BlockType, string> = {
   divider: "Divider",
   columns: "Two columns",
   button: "Button",
-  embed: "Custom HTML"
+  embed: "Custom HTML",
+  page: "Free page"
 };
 
 interface Props {
@@ -427,6 +431,9 @@ function BlockFields({
           </select>
         </div>
       );
+
+    case "page":
+      return <PageEditor doc={block.data.doc} onChange={(doc) => onUpdate({ doc })} />;
 
     case "embed":
       return (

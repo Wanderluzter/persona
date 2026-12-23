@@ -13,7 +13,8 @@ export type BlockType =
   | "divider"
   | "columns"
   | "button"
-  | "embed";
+  | "embed"
+  | "page";
 
 export interface BlockBase {
   id: string;
@@ -78,6 +79,23 @@ export interface EmbedBlock extends BlockBase {
   data: { html: string };
 }
 
+export interface PageBlock extends BlockBase {
+  type: "page";
+  // Página livre: um documento do editor (formato JSON do TipTap/ProseMirror),
+  // com texto formatado, fotos e GIFs que o texto contorna, e vídeos.
+  data: { doc: PageDoc };
+}
+
+/** Nó do documento da página livre (formato JSON do ProseMirror). */
+export interface PageNode {
+  type: string;
+  attrs?: Record<string, unknown>;
+  content?: PageNode[];
+  text?: string;
+  marks?: { type: string; attrs?: Record<string, unknown> }[];
+}
+export type PageDoc = PageNode;
+
 export type Block =
   | HeadingBlock
   | ParagraphBlock
@@ -89,7 +107,8 @@ export type Block =
   | DividerBlock
   | ColumnsBlock
   | ButtonBlock
-  | EmbedBlock;
+  | EmbedBlock
+  | PageBlock;
 
 export interface PostStyle {
   accent?: string; // hex, overrides the gold accent for this post
@@ -125,5 +144,7 @@ export function emptyBlock(type: BlockType): Block {
       return { id, type, data: { label: "Read more", url: "#", style: "solid" } };
     case "embed":
       return { id, type, data: { html: "<div>Custom HTML/CSS here</div>" } };
+    case "page":
+      return { id, type, data: { doc: { type: "doc", content: [{ type: "paragraph" }] } } };
   }
 }
